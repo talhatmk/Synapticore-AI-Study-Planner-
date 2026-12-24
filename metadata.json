@@ -1,0 +1,6 @@
+{
+  "name": "SynaptiCore",
+  "description": "AI-powered study planner, PDF quiz generator, and academic performance analytics platform for students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

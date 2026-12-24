@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        function isExtensionSource(value) {
+          if (!value) return false;
+          var str = String(value);
+          return (
+            str.indexOf('chrome-extension://') !== -1 ||
+            str.indexOf('moz-extension://') !== -1 ||
+            str.indexOf('safari-extension://') !== -1
+          );
+        }
+
+        function isPureExtensionError(filename, stack) {
+          var origin = window.location && window.location.origin ? window.location.origin : '';
+          if (isExtensionSource(filename)) return true;
+          if (isExtensionSource(stack)) {
+            return !origin || String(stack).indexOf(origin) === -1;
+          }
+          return false;
+        }
+
+        try {
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var protoDesc =
+            !ownDesc && typeof Window !== 'undefined'
+              ? Object.getOwnPropertyDescriptor(Window.prototype, 'fetch')
+              : null;
+          var targetDesc = ownDesc || protoDesc;
+          if (
+            targetDesc &&
+            targetDesc.configurable &&
+            ((typeof targetDesc.get === 'function' && !targetDesc.set) ||
+              ('writable' in targetDesc && targetDesc.writable === false))
+          ) {
+            var currentFetch = window.fetch;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: targetDesc.enumerable !== false,
+              get: function () {
+                return currentFetch;
+              },
+              set: function (next) {
+                if (typeof next === 'function') {
+                  currentFetch = next;
+                }
+              },
+            });
+          }
+        } catch (_) {
+          // Ignore environments where window.fetch cannot be reconfigured
+        }
+
+        try {
+          window.addEventListener(
+            'error',
+            function (event) {
+              var filename = event && event.filename ? event.filename : '';
+              var stack = event && event.error && event.error.stack ? event.error.stack : '';
+              if (isPureExtensionError(filename, stack)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+              }
+            },
+            true,
+          );
+          window.addEventListener(
+            'unhandledrejection',
+            function (event) {
+              var reason = event ? event.reason : null;
+              var stack = reason && reason.stack ? reason.stack : '';
+              if (isPureExtensionError('', stack)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+              }
+            },
+            true,
+          );
+        } catch (_) {
+          // Ignore listener registration failures
+        }
+      })();
+    </script>
+    <meta name="theme-color" content="#4F46E5" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="SynaptiCore" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>SynaptiCore — AI-Powered Study Planner & Learning Platform</title>
+    <meta
+      name="description"
+      content="Organize exam schedules, manage subjects and PDF study materials, generate AI-powered quizzes, and track academic performance in one workspace."
+    />
+    <meta property="og:title" content="SynaptiCore — AI-Powered Study Planner & Learning Platform" />
+    <meta
+      property="og:description"
+      content="Organize exam schedules, manage subjects and PDF study materials, generate AI-powered quizzes, and track academic performance in one workspace."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F7F8FC] text-slate-900 antialiased dark:bg-[#070B14] dark:text-slate-100 selection:bg-indigo-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

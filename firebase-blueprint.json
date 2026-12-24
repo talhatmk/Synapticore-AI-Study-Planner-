@@ -1,0 +1,356 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile and personal study preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "preferredTheme": { "type": "string", "enum": ["light", "dark"] },
+        "dailyStudyHours": { "type": "number" },
+        "preferredStudyTime": { "type": "string", "enum": ["morning", "afternoon", "evening", "night"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "preferredTheme", "dailyStudyHours", "preferredStudyTime", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Student examination target with date and status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "examDate": { "type": "string", "maxLength": 32 },
+        "targetScore": { "type": "number" },
+        "status": { "type": "string", "enum": ["upcoming", "completed"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "examDate", "status", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject linked to an examination.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "color": { "type": "string", "maxLength": 32 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "knowledgeLevel": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "difficulty", "priority", "knowledgeLevel", "createdAt", "updatedAt"]
+    },
+    "Topic": {
+      "title": "Topic",
+      "description": "Individual study topic under a subject.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "estimatedMinutes": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "subjectId", "title", "difficulty", "priority", "estimatedMinutes", "completed", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Scheduled study session or task in the planner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "scheduledDate": { "type": "string", "maxLength": 32 },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "durationMinutes": { "type": "number" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "scheduledDate", "durationMinutes", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Uploaded PDF study material metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "fileSizeBytes": { "type": "number" },
+        "pageCount": { "type": "number" },
+        "extractedTextPreview": { "type": "string", "maxLength": 4000 },
+        "serverFileId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "fileName", "fileSizeBytes", "createdAt", "updatedAt"]
+    },
+    "PyqSource": {
+      "title": "PyqSource",
+      "description": "Uploaded PYQ PDF or verified archive question source metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "examName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "examYear": { "type": "number" },
+        "sourceType": { "type": "string", "enum": ["official_archive", "uploaded_pdf"] },
+        "fileName": { "type": "string", "maxLength": 260 },
+        "serverFileId": { "type": "string", "maxLength": 128 },
+        "questionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "examName", "subjectName", "sourceType", "questionCount", "createdAt", "updatedAt"]
+    },
+    "PyqQuestion": {
+      "title": "PyqQuestion",
+      "description": "Previous-year examination question with options, correct answer, year, and source.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "examName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "topicName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "examYear": { "type": "number" },
+        "questionText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "number" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "marks": { "type": "number" },
+        "isAuthenticPyq": { "type": "boolean" },
+        "sourceLabel": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "examName", "subjectName", "topicName", "questionText", "options", "correctIndex", "explanation", "difficulty", "marks", "isAuthenticPyq", "sourceLabel", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Generated AI quiz or PYQ quiz session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizMode": { "type": "string", "enum": ["material", "pyq", "retry_incorrect"] },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "materialTitle": { "type": "string", "maxLength": 200 },
+        "examName": { "type": "string", "maxLength": 120 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "topicName": { "type": "string", "maxLength": 160 },
+        "selectedYears": { "type": "array" },
+        "authenticCount": { "type": "number" },
+        "aiPracticeCount": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard", "mixed"] },
+        "questionCount": { "type": "number" },
+        "timeLimitMinutes": { "type": "number" },
+        "negativeMarkingEnabled": { "type": "boolean" },
+        "negativeMarkPerWrong": { "type": "number" },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "difficulty", "questionCount", "questions", "createdAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Evaluated student quiz attempt, student responses, marks, and review details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "quizTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "quizMode": { "type": "string", "enum": ["material", "pyq", "retry_incorrect"] },
+        "materialTitle": { "type": "string", "maxLength": 200 },
+        "examName": { "type": "string", "maxLength": 120 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "topicName": { "type": "string", "maxLength": 160 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard", "mixed"] },
+        "totalQuestions": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "incorrectCount": { "type": "number" },
+        "unansweredCount": { "type": "number" },
+        "marksScored": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "negativeMarkingEnabled": { "type": "boolean" },
+        "negativeMarkPerWrong": { "type": "number" },
+        "scorePercent": { "type": "number" },
+        "timeTakenSeconds": { "type": "number" },
+        "markedForReviewIds": { "type": "array" },
+        "answers": { "type": "array" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "quizId", "quizTitle", "difficulty", "totalQuestions", "correctCount", "incorrectCount", "unansweredCount", "scorePercent", "timeTakenSeconds", "answers", "completedAt"]
+    },
+    "PerformanceRecord": {
+      "title": "PerformanceRecord",
+      "description": "Chapter and subject performance summary recorded per evaluated quiz attempt.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attemptId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "quizMode": { "type": "string", "enum": ["material", "pyq", "retry_incorrect"] },
+        "examName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "accuracyPercent": { "type": "number" },
+        "marksScored": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "timeTakenSeconds": { "type": "number" },
+        "weakTopics": { "type": "array" },
+        "topicBreakdown": { "type": "array" },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "attemptId", "quizMode", "examName", "subjectName", "accuracyPercent", "marksScored", "totalMarks", "timeTakenSeconds", "weakTopics", "topicBreakdown", "recordedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Student alert for exams, tasks, and quiz reminders.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["exam", "task", "quiz", "system"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "DoubtMessage": {
+      "title": "DoubtMessage",
+      "description": "Student academic doubt question or AI tutor response turn.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "examName": { "type": "string", "maxLength": 120 },
+        "contextLabel": { "type": "string", "maxLength": 240 },
+        "hasAttachment": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "role", "content", "createdAt"]
+    },
+    "FlashcardDeck": {
+      "title": "FlashcardDeck",
+      "description": "AI-generated digital flashcard deck for active recall grounded in study materials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "materialTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "focusMode": { "type": "string", "enum": ["mixed", "key_concepts", "definitions", "exam_traps"] },
+        "cardCount": { "type": "number" },
+        "cards": { "type": "array" },
+        "masteredCardIds": { "type": "array" },
+        "reviewCardIds": { "type": "array" },
+        "lastStudiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "materialTitle", "title", "cardCount", "cards", "masteredCardIds", "reviewCardIds", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and preferences."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Student examination records."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Student subjects under exams."
+    },
+    "/users/{userId}/topics/{topicId}": {
+      "schema": { "$ref": "#/entities/Topic" },
+      "description": "Study topics linked to subjects."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Scheduled study tasks."
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Uploaded PDF study material metadata."
+    },
+    "/users/{userId}/pyqSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/PyqSource" },
+      "description": "Uploaded PYQ PDF and archive question sources."
+    },
+    "/users/{userId}/pyqQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/PyqQuestion" },
+      "description": "Extracted and stored previous-year examination questions."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "AI-generated and PYQ quiz sessions."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student quiz attempts, responses, and evaluation history."
+    },
+    "/users/{userId}/performanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/PerformanceRecord" },
+      "description": "Subject and topic performance records derived from quiz attempts."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Student study reminders and alerts."
+    },
+    "/users/{userId}/doubtMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/DoubtMessage" },
+      "description": "Student doubt-solver chat questions and AI tutor responses."
+    },
+    "/users/{userId}/flashcardDecks/{deckId}": {
+      "schema": { "$ref": "#/entities/FlashcardDeck" },
+      "description": "Active recall flashcard decks generated from student PDF study materials."
+    }
+  }
+}
